@@ -52,7 +52,7 @@ func (s *DynamoDbSearcher) Execute(ctx context.Context, title string) ([]Movie, 
 		return nil, fmt.Errorf("error creating paginator: %v", err)
 	}
 
-	var result []Movie
+	result := make([]Movie, 0)
 
 	for paginator.HasMorePages() {
 		scanOutput, err := paginator.NextPage(ctx)

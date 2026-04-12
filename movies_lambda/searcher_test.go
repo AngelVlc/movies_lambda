@@ -31,7 +31,7 @@ func TestDynamoDbSearcher_Execute_Uses_The_Expected_ScanInput(t *testing.T) {
 
 	res, err := searcher.Execute(context.TODO(), "TitleToSearch")
 
-	assert.Equal(t, []Movie(nil), res)
+	assert.Equal(t, []Movie{}, res)
 	assert.Nil(t, err)
 	mockedDynamoDbApi.AssertExpectations(t)
 	mockedPaginator.AssertExpectations(t)
@@ -86,6 +86,26 @@ func TestDynamoDbSearcher_Execute_Returns_The_Expected_Results_From_The_Paginato
 	res, err := searcher.Execute(context.TODO(), "TitleToSearch")
 
 	assert.Equal(t, []Movie{{Title: "Title 1", Location: "loc 1", Kind: "kind"}}, res)
+	assert.Nil(t, err)
+	mockedDynamoDbApi.AssertExpectations(t)
+	mockedPaginator.AssertExpectations(t)
+}
+
+func TestDynamoDbSearcher_Execute_Returns_An_Empty_NonNil_Slice_When_Scan_Has_No_Items(t *testing.T) {
+	mockedDynamoDbApi := &MockedDynamoDbApi{}
+	searcher := &DynamoDbSearcher{mockedDynamoDbApi}
+	mockedPaginator := &MockedPaginator{}
+	scanOutput := &dynamodb.ScanOutput{Items: []map[string]types.AttributeValue{}}
+
+	mockedDynamoDbApi.On("NewScanPaginator", context.TODO(), mock.AnythingOfType("*dynamodb.ScanInput")).Return(mockedPaginator, nil)
+	mockedPaginator.On("HasMorePages").Return(true).Once()
+	mockedPaginator.On("HasMorePages").Return(false).Once()
+	mockedPaginator.On("NextPage", context.TODO(), mock.Anything).Return(scanOutput, nil)
+
+	res, err := searcher.Execute(context.TODO(), "TitleToSearch")
+
+	assert.NotNil(t, res)
+	assert.Equal(t, []Movie{}, res)
 	assert.Nil(t, err)
 	mockedDynamoDbApi.AssertExpectations(t)
 	mockedPaginator.AssertExpectations(t)
