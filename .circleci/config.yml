@@ -38,7 +38,7 @@ commands:
 jobs:
   test:
     machine:
-      image: ubuntu-2004:202111-01
+      image: ubuntu-2004:current
     steps:
       - checkout
       - run: cd movies_lambda && go mod download && go test -v ./...
@@ -54,7 +54,7 @@ jobs:
           command: plan
   deploy:
     machine:
-      image: ubuntu-2004:202111-01
+      image: ubuntu-2004:current
     steps:
       - checkout
       - attach_workspace:
