@@ -52,7 +52,8 @@ func (s *DynamoDbSearcher) Execute(ctx context.Context, title string) ([]Movie, 
 		return nil, fmt.Errorf("error creating paginator: %v", err)
 	}
 
-	result := make([]Movie, 0)
+	const maxSearchResults = 20
+	result := make([]Movie, 0, maxSearchResults)
 
 	for paginator.HasMorePages() {
 		scanOutput, err := paginator.NextPage(ctx)
@@ -68,6 +69,9 @@ func (s *DynamoDbSearcher) Execute(ctx context.Context, title string) ([]Movie, 
 		}
 
 		result = append(result, pageMovies...)
+		if len(result) >= maxSearchResults {
+			return result[:maxSearchResults], nil
+		}
 	}
 
 	return result, nil

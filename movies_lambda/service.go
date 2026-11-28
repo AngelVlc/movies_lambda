@@ -62,6 +62,10 @@ func (s *Service) getTitleToSearchFromRequest(request events.LambdaFunctionURLRe
 		return "", fmt.Errorf("the title to search is too short")
 	}
 
+	if len(titleToSearch) > 100 {
+		return "", fmt.Errorf("the title to search is too long")
+	}
+
 	return titleToSearch, nil
 }
 

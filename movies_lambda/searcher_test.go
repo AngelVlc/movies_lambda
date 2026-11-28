@@ -110,3 +110,29 @@ func TestDynamoDbSearcher_Execute_Returns_An_Empty_NonNil_Slice_When_Scan_Has_No
 	mockedDynamoDbApi.AssertExpectations(t)
 	mockedPaginator.AssertExpectations(t)
 }
+
+func TestDynamoDbSearcher_Execute_Returns_At_Most_20_Results(t *testing.T) {
+	mockedDynamoDbApi := &MockedDynamoDbApi{}
+	searcher := &DynamoDbSearcher{mockedDynamoDbApi}
+	mockedPaginator := &MockedPaginator{}
+	items := make([]map[string]types.AttributeValue, 25)
+	for i := 0; i < 25; i++ {
+		items[i] = map[string]types.AttributeValue{
+			"Title":    &types.AttributeValueMemberS{Value: fmt.Sprintf("Title %d", i)},
+			"Location": &types.AttributeValueMemberS{Value: fmt.Sprintf("loc %d", i)},
+			"Type":     &types.AttributeValueMemberS{Value: "kind"},
+		}
+	}
+	scanOutput := &dynamodb.ScanOutput{Items: items}
+
+	mockedDynamoDbApi.On("NewScanPaginator", context.TODO(), mock.AnythingOfType("*dynamodb.ScanInput")).Return(mockedPaginator, nil)
+	mockedPaginator.On("HasMorePages").Return(true).Once()
+	mockedPaginator.On("NextPage", context.TODO(), mock.Anything).Return(scanOutput, nil)
+
+	res, err := searcher.Execute(context.TODO(), "TitleToSearch")
+
+	assert.Len(t, res, 20)
+	assert.Nil(t, err)
+	mockedDynamoDbApi.AssertExpectations(t)
+	mockedPaginator.AssertExpectations(t)
+}

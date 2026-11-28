@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log"
 	"os"
+	"strings"
 	"testing"
 
 	"github.com/aws/aws-lambda-go/events"
@@ -83,6 +84,25 @@ func TestService_Handler_Request_With_Title_In_The_QueryString_Too_Short(t *test
 	assert.Equal(t, "the title to search is too short", res.Body)
 	assert.Nil(t, err)
 	assert.Contains(t, buf.String(), "400 - Bad Request: the title to search is too short")
+}
+
+func TestService_Handler_Request_With_Title_In_The_QueryString_Too_Long(t *testing.T) {
+	var buf bytes.Buffer
+	log.SetOutput(&buf)
+	defer func() {
+		log.SetOutput(os.Stderr)
+	}()
+	s := Service{}
+	qs := map[string]string{
+		"title": strings.Repeat("a", 101),
+	}
+
+	res, err := s.handler(context.TODO(), events.LambdaFunctionURLRequest{QueryStringParameters: qs})
+
+	assert.Equal(t, 400, res.StatusCode)
+	assert.Equal(t, "the title to search is too long", res.Body)
+	assert.Nil(t, err)
+	assert.Contains(t, buf.String(), "400 - Bad Request: the title to search is too long")
 }
 
 func TestService_Handler_Request_With_Valid_Title_In_The_QueryString_But_Searcher_Fails(t *testing.T) {
