@@ -4,8 +4,8 @@ resource "aws_lambda_function" "lambda" {
   s3_bucket = aws_s3_bucket.lambda_deploy_bucket.id
   s3_key    = aws_s3_object.lambda_deploy_bucket_object.key
 
-  runtime = "go1.x"
-  handler = "movies_lambda"
+  runtime = "provided.al2"
+  handler = "bootstrap"
 
   timeout = 2
 

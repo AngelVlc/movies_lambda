@@ -29,7 +29,7 @@ Each movie has this shape:
 
 ## Requirements
 
-- [Go](https://golang.org/doc/install) (the module declares `go 1.16`).
+- [Go](https://golang.org/doc/install) for local development and tests.
 - [AWS SAM CLI](https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/serverless-sam-cli-install.html) for SAM build/local workflows.
 - [Terraform](https://developer.hashicorp.com/terraform/install) to deploy the infrastructure defined in `terraform/`.
 - AWS credentials with permissions for Lambda, IAM, S3, and DynamoDB as needed by your environment.
