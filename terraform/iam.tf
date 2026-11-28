@@ -19,25 +19,24 @@ resource "aws_iam_role_policy_attachment" "lambda_execution_policy_attachment_ex
   policy_arn = "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
 }
 
+data "aws_caller_identity" "current" {}
+
+data "aws_region" "current" {}
+
 resource "aws_iam_policy" "policy" {
   name        = "movies-lambda-policy"
   description = "Policy for Movies Lambda"
 
-  policy = <<EOF
-{
-   "Version": "2012-10-17",
-   "Statement": [
-       {
-           "Effect": "Allow",
-           "Action": [
-               "dynamodb:Scan",
-               "dynamodb:ListTables"
-           ],
-           "Resource": "*"
-       }
-   ]
-}
-EOF
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect   = "Allow"
+        Action   = ["dynamodb:Scan"]
+        Resource = "arn:aws:dynamodb:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:table/Movies"
+      }
+    ]
+  })
 }
 
 resource "aws_iam_role_policy_attachment" "lambda_execution_policy_attachment" {
