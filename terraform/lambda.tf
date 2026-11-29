@@ -22,6 +22,6 @@ resource "aws_lambda_permission" "allow_cloudwatch" {
 }
 
 resource "aws_lambda_function_url" "function" {
-    function_name      = aws_lambda_function.lambda.function_name
-    authorization_type = "NONE"
+  function_name      = aws_lambda_function.lambda.function_name
+  authorization_type = "NONE"
 }

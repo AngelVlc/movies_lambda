@@ -2,7 +2,7 @@ terraform {
   required_providers {
     aws = {
       source  = "hashicorp/aws"
-      version = "~> 4.5"
+      version = "~> 5.26"
     }
 
     archive = {
@@ -11,7 +11,7 @@ terraform {
     }
   }
 
-  required_version = ">= 0.14.9"
+  required_version = ">= 1.5.0"
 
   backend "s3" {
     bucket = "abh-tf-state"
