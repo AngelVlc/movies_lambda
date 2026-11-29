@@ -4,7 +4,7 @@ resource "aws_lambda_function" "lambda" {
   s3_bucket = aws_s3_bucket.lambda_deploy_bucket.id
   s3_key    = aws_s3_object.lambda_deploy_bucket_object.key
 
-  runtime = "provided.al2"
+  runtime = "provided.al2023"
   handler = "bootstrap"
 
   timeout = 2
